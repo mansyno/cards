@@ -1,16 +1,29 @@
-# Cards 2.5D Sandbox
+# Cards Sandbox & Games
 
-A professional-grade, interactive card table simulation built with TypeScript and Vanilla CSS. This sandbox manages multiple distinct decks with advanced stack mechanics, professional fanning geometry, and smart boundary enforcement.
+A professional-grade, interactive card table application built with TypeScript and Vanilla CSS. The app features a central navigation hub that allows users to seamlessly switch between a fully interactive multi-deck Sandbox and structured solitaire games, all utilizing the same premium 2.5D physics and design engine.
 
 ## 🚀 Key Features
 
+### Central Hub & App Manager
+- **Landing Page**: A premium, glassmorphism-styled main menu for mode selection.
+- **State Routing**: Robust `AppManager` that cleanly mounts and destroys game states to prevent memory leaks and ghost interactions.
+- **Custom Modals**: Fully integrated, stylized confirmation overlays (replacing native browser alerts).
+
+### High Aces (Aces Up)
+- **Solitaire Engine**: A complete implementation of the "High Aces" solitaire game.
+- **Rule Enforcement**: Strict suit and rank validation for discarding logic.
+- **Automated Win/Loss Detection**: Background evaluation engine that automatically detects when no valid moves remain.
+- **Single-Click Mechanics**: Fluid interaction where pressing triggers drags to empty slots, while single-clicking auto-evaluates discards.
+- **In-Game Rules Overlay**: On-demand rulebook accessible at any time without disrupting the session.
+
+### Multi-Deck Sandbox
 - **Multi-Deck Management**: Support for up to 3 design-differentiated decks (Classic, Modern, Royal) with dedicated sidebar slots.
 - **"Pro-Fan" Spread Logic**: A rhythmic fanning system for stacks under 21 cards that mimics professional card player handling. 
 - **Persistent Fan State**: Removing a card from a fan leaves a "persistent gap," maintaining the hand's geometry without shifting remaining cards.
-- **Identity Tabs**: Colored tabs at the top/bottom of card faces allow instant identification of which deck a card belongs to, even when face-up and mixed.
-- **Hover-Lift Mechanics**: Precision selection in highly overlapping fans—hovering over a card "lifts" it to the foreground for accurate dragging.
-- **Smart Boundaries**: Automatic screen-edge and sidebar collision detection keeps spreads and fans fully visible at all times.
-- **Dynamic Overlays**: Transparent, color-coordinated overlays showing `Total / Face-Up` counts for every stack.
+- **Identity Tabs**: Colored tabs at the top/bottom of card faces allow instant identification of which deck a card belongs to.
+- **Hover-Lift Mechanics**: Precision selection in highly overlapping fans.
+- **Smart Boundaries**: Automatic screen-edge and sidebar collision detection.
+- **Dynamic Overlays**: Transparent, color-coordinated overlays showing `Total / Face-Up` counts.
 
 ## 🎮 Controls
 

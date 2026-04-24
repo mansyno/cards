@@ -1,6 +1,6 @@
 import { Card } from './Card';
 
-export type StackLayout = 'collapsed' | 'spread';
+export type StackLayout = 'collapsed' | 'spread' | 'column';
 
 export class Stack {
   public id: string;
@@ -101,6 +101,13 @@ export class Stack {
           card.updateOverlay(1, 0);
         });
       }
+    } else if (this.layout === 'column') {
+      this.cards.forEach((card, index) => {
+        card.fanIndex = null;
+        card.fanTotal = null;
+        card.setPosition(this.x, this.y + index * 35, 0);
+        card.updateOverlay(1, 0);
+      });
     }
   }
 

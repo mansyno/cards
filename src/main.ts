@@ -1,11 +1,11 @@
 import './styles/main.css';
-import { Table } from './components/Table';
+import { AppManager } from './AppManager';
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
-    new Table('app');
-    console.log("Card table initialized successfully.");
+    new AppManager('app');
+    console.log("App initialized successfully.");
   } catch (error) {
-    console.error("Failed to initialize card table:", error);
+    console.error("Failed to initialize app:", error);
   }
 });

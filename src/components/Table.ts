@@ -18,7 +18,19 @@ export class Table {
   // Context Menu
   private contextMenu: HTMLElement | null = null;
 
-  constructor(containerId: string) {
+  // Bound Event Listeners for cleanup
+  private boundOnPointerMove: (e: PointerEvent) => void;
+  private boundOnPointerUp: (e: PointerEvent) => void;
+  private boundOnPointerDown: (e: PointerEvent) => void;
+  private boundOnDoubleClick: (e: MouseEvent) => void;
+  private boundOnContextMenu: (e: MouseEvent) => void;
+  private boundOnPointerOver: (e: PointerEvent) => void;
+  private boundOnPointerOut: (e: PointerEvent) => void;
+
+  private onReturnToMenu: () => void;
+
+  constructor(containerId: string, onReturnToMenu: () => void) {
+    this.onReturnToMenu = onReturnToMenu;
     const el = document.getElementById(containerId);
     if (!el) throw new Error(`Container ${containerId} not found`);
     this.container = el;
@@ -36,13 +48,85 @@ export class Table {
       </aside>
       <main class="table"></main>
       <div id="hovertip" class="hovertip"></div>
+      <button class="in-game-menu-btn" id="return-menu-btn">Menu</button>
+
+      <div id="confirm-modal" style="display: none; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 60000; justify-content: center; align-items: center;">
+         <div style="background: #111; padding: 30px; border-radius: 12px; border: 2px solid white; color: white; max-width: 400px; text-align: center; font-family: 'Inter', sans-serif;">
+            <h3 id="confirm-msg" style="margin-top: 0; margin-bottom: 30px; font-weight: normal; font-size: 16px;">Are you sure?</h3>
+            <div style="display: flex; justify-content: center; gap: 20px;">
+               <button id="confirm-yes-btn" style="padding: 10px 20px; font-size: 14px; background: #dc2430; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Yes</button>
+               <button id="confirm-no-btn" style="padding: 10px 20px; font-size: 14px; background: #333; color: white; border: 1px solid #555; border-radius: 6px; cursor: pointer; font-weight: bold;">Cancel</button>
+            </div>
+         </div>
+      </div>
     `;
     this.tableArea = this.container.querySelector('.table')!;
     
     this.tableArea.addEventListener('contextmenu', (e) => e.preventDefault());
     
+    const returnBtn = this.container.querySelector('#return-menu-btn');
+    if (returnBtn) {
+      returnBtn.addEventListener('click', () => {
+        this.showConfirm("Are you sure you want to return to the menu? Your table state will be lost.", () => {
+          this.onReturnToMenu();
+        });
+      });
+    }
+
+    this.boundOnPointerMove = this.onPointerMove.bind(this);
+    this.boundOnPointerUp = this.onPointerUp.bind(this);
+    this.boundOnPointerDown = this.onPointerDown.bind(this);
+    this.boundOnDoubleClick = this.onDoubleClick.bind(this);
+    this.boundOnContextMenu = this.onContextMenu.bind(this);
+    this.boundOnPointerOver = this.onPointerOver.bind(this);
+    this.boundOnPointerOut = this.onPointerOut.bind(this);
+
     this.bindEvents();
     this.initializeTable();
+  }
+
+  private showConfirm(message: string, onYes: () => void) {
+    const modal = this.container.querySelector('#confirm-modal') as HTMLElement;
+    const msgEl = this.container.querySelector('#confirm-msg') as HTMLElement;
+    const yesBtn = this.container.querySelector('#confirm-yes-btn') as HTMLElement;
+    const noBtn = this.container.querySelector('#confirm-no-btn') as HTMLElement;
+
+    if (!modal || !msgEl || !yesBtn || !noBtn) return;
+
+    msgEl.innerText = message;
+    modal.style.display = 'flex';
+
+    const cleanup = () => {
+      modal.style.display = 'none';
+      yesBtn.removeEventListener('click', yesHandler);
+      noBtn.removeEventListener('click', noHandler);
+    };
+
+    const yesHandler = () => {
+      cleanup();
+      onYes();
+    };
+
+    const noHandler = () => {
+      cleanup();
+    };
+
+    yesBtn.addEventListener('click', yesHandler);
+    noBtn.addEventListener('click', noHandler);
+  }
+
+  public destroy() {
+    window.removeEventListener('pointermove', this.boundOnPointerMove);
+    window.removeEventListener('pointerup', this.boundOnPointerUp);
+    
+    this.tableArea.removeEventListener('pointerdown', this.boundOnPointerDown);
+    this.tableArea.removeEventListener('dblclick', this.boundOnDoubleClick);
+    this.tableArea.removeEventListener('contextmenu', this.boundOnContextMenu);
+    this.tableArea.removeEventListener('pointerover', this.boundOnPointerOver);
+    this.tableArea.removeEventListener('pointerout', this.boundOnPointerOut);
+
+    this.container.innerHTML = '';
+    this.closeContextMenu();
   }
 
   private addStack(stack: Stack) {
@@ -71,12 +155,12 @@ export class Table {
   }
 
   private bindEvents() {
-    this.tableArea.addEventListener('pointerdown', this.onPointerDown.bind(this));
-    window.addEventListener('pointermove', this.onPointerMove.bind(this));
-    window.addEventListener('pointerup', this.onPointerUp.bind(this));
+    this.tableArea.addEventListener('pointerdown', this.boundOnPointerDown);
+    window.addEventListener('pointermove', this.boundOnPointerMove);
+    window.addEventListener('pointerup', this.boundOnPointerUp);
     
-    this.tableArea.addEventListener('dblclick', this.onDoubleClick.bind(this));
-    this.tableArea.addEventListener('contextmenu', this.onContextMenu.bind(this));
+    this.tableArea.addEventListener('dblclick', this.boundOnDoubleClick);
+    this.tableArea.addEventListener('contextmenu', this.boundOnContextMenu);
 
     const addDeckBtn = document.getElementById('add-deck-btn');
     if (addDeckBtn) {
@@ -84,8 +168,8 @@ export class Table {
     }
 
     // Hovertip listeners
-    this.tableArea.addEventListener('pointerover', this.onPointerOver.bind(this));
-    this.tableArea.addEventListener('pointerout', this.onPointerOut.bind(this));
+    this.tableArea.addEventListener('pointerover', this.boundOnPointerOver);
+    this.tableArea.addEventListener('pointerout', this.boundOnPointerOut);
   }
 
   private onPointerOver(e: PointerEvent) {
